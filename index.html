@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>茅盾·人物镜 - 文学灵魂人格测试</title>
+    <!-- 引入 html2canvas 用于生成海报截图 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f0ea;
+            --card-bg: rgba(255, 253, 249, 0.92);
+            --text-primary: #2c2825;
+            --text-secondary: #5c554e;
+            --text-muted: #8c8278;
+            --accent-color: #6b5847;
+            --accent-light: #8e7a68;
+            --accent-soft: #ebdcd0;
+            --border-color: #d8ceca;
+            --shadow: 0 12px 40px rgba(44, 40, 37, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "PingFang SC", "Microsoft YaHei", serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+            padding: 24px 16px;
+        }
+
+        /* 画面背景：淡水墨晕染与白杨树剪影 SVG */
+        .bg-svg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.45;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 680px;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 48px 40px;
+            position: relative;
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+
+        /* 页眉与标题样式 */
+        .header-section {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header-title {
+            font-size: 2.2rem;
+            letter-spacing: 6px;
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .header-subtitle {
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+            color: var(--accent-color);
+            font-weight: 400;
+        }
+
+        .divider {
+            height: 1px;
+            width: 60px;
+            background: var(--accent-light);
+            margin: 20px auto 30px auto;
+            opacity: 0.6;
+        }
+
+        /* 首页引入说明 */
+        .intro-text {
+            font-size: 0.96rem;
+            line-height: 2;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            text-align: justify;
+            letter-spacing: 0.5px;
+            white-space: pre-line;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        button {
+            background-color: var(--accent-color);
+            color: #fcfbfa;
+            border: 1px solid var(--accent-color);
+            padding: 13px 36px;
+            font-size: 0.95rem;
+            letter-spacing: 2px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: inherit;
+        }
+
+        button:hover {
+            background-color: var(--accent-light);
+            border-color: var(--accent-light);
+            box-shadow: 0 4px 12px rgba(107, 88, 71, 0.15);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        button.btn-secondary {
+            background-color: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        button.btn-secondary:hover {
+            background-color: rgba(107, 88, 71, 0.05);
+            color: var(--text-primary);
+            border-color: var(--accent-color);
+        }
+
+        /* 测试题交互面板 */
+        .progress-bar-container {
+            width: 100%;
+            height: 3px;
+            background-color: #e5ded6;
+            border-radius: 2px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--accent-color);
+            width: 0%;
+            transition: width 0.35s ease;
+        }
+
+        .question-number {
+            font-size: 0.85rem;
+            color: var(--accent-color);
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+
+        .question-text {
+            font-size: 1.12rem;
+            line-height: 1.7;
+            margin-bottom: 32px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 32px;
+        }
+
+        .option-item {
+            padding: 16px 22px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--text-primary);
+        }
+
+        .option-item:hover {
+            border-color: var(--accent-color);
+            background-color: #ffffff;
+            padding-left: 28px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        }
+
+        /* 结果解析面板 */
+        .result-card {
+            background-color: #fcfbfa;
+            border: 1px solid var(--border-color);
+            padding: 40px 32px;
+            border-radius: 6px;
+            margin-bottom: 28px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+        }
+
+        .result-header {
+            text-align: center;
+            padding-bottom: 24px;
+            border-bottom: 1px dashed var(--border-color);
+            margin-bottom: 28px;
+        }
+
+        .result-title-prefix {
+            font-size: 0.88rem;
+            color: var(--accent-color);
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+
+        .result-name {
+            font-size: 2.2rem;
+            color: var(--text-primary);
+            letter-spacing: 4px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .result-source {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+
+        .result-section {
+            margin-bottom: 24px;
+        }
+
+        .result-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-section-title {
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+            letter-spacing: 1.5px;
+            display: flex;
+            align-items: center;
+        }
+
+        .result-section-title::before {
+            content: "";
+            display: inline-block;
+            width: 3px;
+            height: 14px;
+            background-color: var(--accent-color);
+            margin-right: 10px;
+        }
+
+        .result-content {
+            font-size: 0.93rem;
+            line-height: 1.85;
+            color: var(--text-secondary);
+            text-align: justify;
+            letter-spacing: 0.3px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 576px) {
+            .container {
+                padding: 32px 20px;
+            }
+            .header-title {
+                font-size: 1.8rem;
+                letter-spacing: 4px;
+            }
+            .result-card {
+                padding: 28px 18px;
+            }
+            .result-name {
+                font-size: 1.8rem;
+            }
+            .btn-group {
+                flex-direction: column;
+                gap: 12px;
+            }
+            button {
+                width: 100%;
+            }
+        }
+    
+        /* 弹窗海报蒙层与长按保存功能 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(5px);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 80vh;
+            background: #f4f0ea;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .modal-img {
+            max-width: 100%;
+            max-height: 72vh;
+            object-fit: contain;
+            display: block;
+            border-radius: 6px;
+        }
+
+        .modal-tip {
+            margin-top: 14px;
+            color: #ffffff;
+            font-size: 0.9rem;
+            letter-spacing: 1.5px;
+            text-align: center;
+        }
+
+        .modal-close-btn {
+            margin-top: 12px;
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 8px 24px;
+            font-size: 0.85rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .modal-close-btn:hover {
+            background-color: rgba(255, 255, 255, 0.35);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 水墨晕染与白杨树剪影 SVG -->
+    <svg class="bg-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+        <defs>
+            <radialGradient id="inkGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#3a3028" stop-opacity="0.18" />
+                <stop offset="70%" stop-color="#3a3028" stop-opacity="0.05" />
+                <stop offset="100%" stop-color="#3a3028" stop-opacity="0" />
+            </radialGradient>
+        </defs>
+        <!-- 柔和的水墨淡晕 -->
+        <circle cx="850" cy="180" r="380" fill="url(#inkGlow)" />
+        <circle cx="150" cy="850" r="420" fill="url(#inkGlow)" />
+        
+        <!-- 白杨树优雅剪影 -->
+        <g fill="#2c251e" opacity="0.14">
+            <!-- 左侧远山与树影 -->
+            <path d="M 70 1000 Q 72 650 75 420 Q 62 400 73 280 Q 77 180 80 100 Q 83 180 87 280 Q 98 400 85 420 Q 88 650 90 1000 Z" />
+            <path d="M 120 1000 Q 122 720 124 500 Q 112 480 122 360 Q 125 260 128 180 Q 131 260 134 360 Q 144 480 132 500 Q 134 720 136 1000 Z" />
+            
+            <!-- 右侧远景树 shadow -->
+            <path d="M 880 1000 Q 882 620 885 380 Q 870 360 883 220 Q 887 120 890 50 Q 893 120 897 220 Q 910 360 895 380 Q 898 620 900 1000 Z" />
+            <path d="M 935 1000 Q 937 700 939 480 Q 925 460 937 320 Q 940 200 943 120 Q 946 200 949 320 Q 961 460 947 480 Q 949 700 951 1000 Z" />
+        </g>
+    </svg>
+
+    <div class="container">
+        <!-- 首页视图 -->
+        <div id="home-page">
+            <div class="header-section">
+                <h1 class="header-title">茅盾·人物镜</h1>
+                <div class="header-subtitle">文学世界中的灵魂映射</div>
+                <div class="divider"></div>
+            </div>
+            <div class="intro-text">他是五四新文化运动的先驱，是中国现代文学的巨匠，以《子夜》开创了社会剖析小说的先河。
+
+在他的笔下，诞生过许多在历史洪流中挣扎、奋斗、觉醒的鲜活人物：有雄才大略的实业家，也有在困局中拼尽全力依旧惨淡收场的小商人；有在理想与现实之间挣扎的知识分子，也有在残酷现实中逐渐觉醒、走向革命道路的青年农民；有在黄金笼里守着记忆枯萎的忧郁妇人，也有在革命浪潮中幻灭又重生的新女性......
+
+这套人格测试，以茅盾笔下最经典的人物内核为蓝本，帮你找到茅盾的文学世界中与你最为相似的身影......</div>
+            <div class="btn-group">
+                <button onclick="startQuiz()">开启心灵照镜</button>
+            </div>
+        </div>
+
+        <!-- 测试题视图 -->
+        <div id="quiz-page" class="hidden">
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <div class="question-number" id="question-number">QUESTION 01 / 13</div>
+            <div class="question-text" id="question-text">题目加载中...</div>
+            <div class="options-list" id="options-list"></div>
+            <div class="btn-group" style="justify-content: flex-start;">
+                <button class="btn-secondary" id="prev-btn" onclick="prevQuestion()" style="visibility: hidden;">返回上一题</button>
+            </div>
+        </div>
+
+        <!-- 结果视图 -->
+        <div id="result-page" class="hidden">
+            <div class="result-card" id="poster-target">
+                <div class="result-header">
+                    <div class="result-title-prefix">茅盾·人物镜 — 映照结语</div>
+                    <div class="result-name" id="res-name">--</div>
+                    <div class="result-source" id="res-source">--</div>
+                </div>
+
+                <div class="result-section">
+                    <div class="result-section-title">人物介绍</div>
+                    <div class="result-content" id="res-intro">--</div>
+                </div>
+
+                <div class="result-section">
+                    <div class="result-section-title">性格特质</div>
+                    <div class="result-content" id="res-personality">--</div>
+                </div>
+
+                <div class="result-section">
+                    <div class="result-section-title">与你灵魂中相似的部分</div>
+                    <div class="result-content" id="res-similar">--</div>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn-secondary" onclick="restartQuiz()">重新测试</button>
+                <button onclick="generatePoster()">生成海报</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 人物数据库定义
+        const characters = {
+            1: {
+                name: "吴荪甫",
+                source: "出处：《子夜》",
+                intro: "上海滩民族工业的领军人物，拥有宏大的实业帝国梦想。他集资办厂、兼并小企业，试图在帝国主义和买办资本的夹缝中建立自己的工业王国。最终在公债市场与买办资本的决战中倾家荡产，但他的奋斗过程本身已是那个时代最壮烈的工业史诗。",
+                personality: "他是一个兼具雄才与暴虐的矛盾体。他有过人的胆识、战略眼光和组织能力，是那个时代最有魄力的实业家之一；但他也暴躁、专横、多疑，对工人进行严酷剥削，对家庭情感冷漠。他的悲剧在于：他试图用旧世界的方法去建立一个新世界，而这，无疑是不可能成功的。",
+                similar: "你内心深处有一种不甘平庸的驱动力，渴望在某个领域留下自己的印记。你有统领全局的视野和魄力，愿意为长远目标承担风险。在面对困难时，你倾向于迎难而上而非退缩。你常常不满足于现状，总想突破边界。这份“向高处攀登”的渴望，正是你身上最值得肯定的生命能量。"
+            },
+            2: {
+                name: "李玉亭",
+                source: "出处：《子夜》",
+                intro: "一位在理想与现实间痛苦挣扎的资产阶级教授。他试图凭借专业知识介入社会，却逐渐沦为在吴荪甫、赵伯韬等资本家之间奔走调停的“和事佬”。他依附于资本家的钱袋，内心虽充满敏感与痛苦，却无法挣脱，最终可能在人格上彻底走向依附。",
+                personality: "他是一个充满矛盾和张力的灰色人物。一方面，他拥有知识分子的敏感和理论信条；另一方面，其内心的软弱性驱使他为权贵效劳。",
+                similar: "你可能是一个在理想与现实间感到拉扯的人。你聪明、敏感，善于观察和分析局势，但也因此更容易感受到环境的压力。面对复杂的人际关系，你倾向于审时度势，寻求一种平衡，有时会为了顾全大局或自保而压抑自己的真实想法。你性格中融合了知识分子的清高与生存者的务实，这种内在的矛盾与张力，正是李玉亭这个人物最核心的特质。"
+            },
+            3: {
+                name: "杜竹斋",
+                source: "出处：《子夜》",
+                intro: "吴荪甫的姐夫兼金融合伙人，一个精于算计的金融资本家。他起初与吴荪甫等人合力对抗买办势力，但当风险超出其承受范围时，他最终在公债决战的关键时刻背叛吴荪甫，倒戈向对手赵伯韬，导致吴的彻底破产。",
+                personality: "他是极端理性与自我保全的化身。他的核心驱动力是个人利益与风险规避。他“胆小却谨慎”，这使得他在局势明朗时可以成为可靠的伙伴，但一旦局势危及自身，便会毫不犹豫地选择自保。",
+                similar: "你是一个极其理性、务实的人，在做决策时，会将风险控制和自身利益放在首位。你善于审时度势，不会因情感或义气而做出冲动的决定。你性格中有一种冷静的疏离感，即使在最紧密的合作中也能保持独立的判断。你有时可能会被外界认为过于“保守”，但这源于你对安全和稳定的深层需求。"
+            },
+            4: {
+                name: "林佩瑶",
+                source: "出处：《子夜》",
+                intro: "吴荪甫的妻子。年轻时曾有过一段纯洁恋情，保留着一本《少年维特之烦恼》和一朵枯萎的白玫瑰作为纪念。嫁入吴家后，她生活在物质富足但精神空虚的婚姻中，始终沉溺于过去的感情记忆。",
+                personality: "她敏感、忧郁、多愁善感，对现实生活缺乏热情和参与感。她将全部情感寄托于一段逝去的往事，而不是面对当下的生活。她有审美品味和文学修养，但缺乏改变现状的行动力，宁愿在回忆中栖息也不愿在新的土壤中生根。",
+                similar: "你是一个情感丰富、内心深邃的人。你在意人与人之间真实的情感连接，对美好的记忆和经历有持久的珍识。你性格中有一种沉静的力量——不喧嚣、不张扬，但内心世界辽阔。你可能是朋友们眼中“想得比较多”的那个人，这份感知力，让你在精神层面有着超越常人的细腻和敏锐。"
+            },
+            5: {
+                name: "屠维岳",
+                source: "出处：《子夜》",
+                intro: "吴荪甫工厂里的青年管理人员，出身寒微、才智过人。他凭借精明的头脑和冷酷的手段在劳资斗争中步步为营，深得吴荪甫信任。他对工人软硬兼施、手段阴险，是老板对付工人的得力爪牙。他聪明、自信、不卑不亢，却将自己的才智服务于镇压和剥削。",
+                personality: "他是一个聪明但走错路的谋略家。他有极强的逻辑思辨能力和心理操控力，面对任何局面都能迅速找到最优策略。他自信、果决、不畏惧权威，在强者面前也能保持从容。但他缺乏道义感和同情心，将他人视为可以操纵的棋子。",
+                similar: "你性格中有一种不甘平庸的锐气和自信。你相信能力和才智可以为自己开路，遇到挑战时不退缩，而是迅速寻找解决方案。你善于观察人心、分析局势，在复杂局面中能快速理出头绪。你有一种独立的人格——不依附、不盲从，敢于在强者面前坚持己见。这份胆识和清醒，即使放在不同的方向上，本身也是一种出众的品质。"
+            },
+            6: {
+                name: "静女士（章静）",
+                source: "出处：《蚀·幻灭》",
+                intro: "一位怀着革命理想投身社会服务的知识女性，曾在北阀前线担任救护工作。她怀抱纯洁的愿望进入现实，却在看清革命队伍中的丑恶和混乱后迅速幻灭、退缩，陷入悲观和消极。她是一个理想被现实击碎后无法重组的脆弱灵魂。",
+                personality: "她心地纯净、善良、充满同情心，对世界怀有美好的想象。但她过于敏感和脆弱，缺乏承受现实复杂性的心理韧性。她将理想投射为一种纯白的幻象，一旦看到阴影便全盘否定。",
+                similar: "你有一颗柔软而干净的心。你对世界和他人的痛苦有着天然的共情力，不愿意对不公视而不见。你性格中有一种理想主义的底色——相信善良、相信美好、相信事物“应该”的样子。在生活中，你大概率会对工作意义有要求、做事不愿意敷衍了事、对待感情真诚而敏感，这样的高标准会让你因为现实与理想的距离而感到失落，但这恰恰说明你内心有一份不肯妥协的洁净。"
+            },
+            7: {
+                name: "慧女士",
+                source: "出处：《蚀·幻灭》",
+                intro: "一位性格热烈大胆的新女性，以泼辣、率真的姿态游走于社交场和情爱关系中。她不是革命者，但她用自己的方式——身体和情感的自主，宣告着对旧礼教的蔑视。",
+                personality: "她热情、大胆、不伪饰，有强烈的自我意识和生命冲动。她活得真实、活得肆意，不在乎他人的眼光。但她也缺乏深度和方向感，将全部生命力挥霍在即时满足中。她的行为反映了大革命时期部分女性在伦理变迁中的迷茫与反抗，也揭示了当时社会风俗与革命理想之间的冲突。",
+                similar: "你性格中有一种真性情和不伪装的特质。你敢于表达真实的自己，不愿意为了迎合他人而扭曲本心。你热爱生活、享受当下，有一种天然的感染力。你可能是人群中最不“端着”的那个人——这份自在和舒展，是一种稀缺的生命状态。你忠于自己的感受，这份真诚本身就是一种力量。"
+            },
+            8: {
+                name: "方罗兰",
+                source: "出处：《蚀·动摇》",
+                intro: "大革命时期某县的革命干部，为人温和正直。他在复杂的政治斗争中优柔寡断、奉行调和主义，既不敢坚决打击反动势力，又无法认同革命内部的激进举措。在爱情上，他在妻子和新女性孙舞阳之间摇摆不定。他的“动摇”最终导致了政治和私人生活的双重溃败。",
+                personality: "他是一个善良但软弱的人。他有真诚的改良愿望和温和的品性，但他缺乏决断力和政治胆识，在需要站队的时候选择观望，在需要行动的时候选择拖延。他将“调和”误认为“智慧”，实际上暴露的是内心的怯懦和犹疑。",
+                similar: "你是一个重视和谐、善于共情的人。你习惯在分歧中寻找共同点，愿意倾听不同的声音，不轻易将人推向对立面。你性格中有一种包容和温和——即使在冲突中，你也希望找到一个让各方都能接受的方案。你有可能经常在“坚持原则”和“保持关系”之间感到拉扯，但这恰恰说明你在乎人、在乎连接，这也是一种非常可贵的品质。"
+            },
+            9: {
+                name: "吴蕙芳（四小姐）",
+                source: "出处：《子夜》",
+                intro: "吴荪甫的四妹，从乡下来到上海都市。她拘束腼腆、怯于社交，对都市的灯红酒绿感到格格不入。她深受封建思想影响，以《太上感应篇》为精神慰藉，内心充满压抑和恐惧。但最终，她在进步青年的影响下，迈出了勇敢的一步，选择离家出走、走向新生。",
+                personality: "她是在迷惘中寻找方向的觉醒者。她性格中最动人的是那份柔韧的内心力量：表面腼腆怯懦，内心却有一团不灭的火焰。她善良、质朴，对是非有清晰的直觉。她对传统有依恋但不盲从，对新事物有好奇但不轻信。她的可贵在于：即使身处迷茫，也始终没有停止思考人生的出路。",
+                similar: "你性格中有一种内敛而深沉的自我探索倾向。你不轻易随波逐流，面对新环境需要时间去适应和消化。你敏感、自省，有独立的精神世界，在喧嚣中依然能听到自己内心的声音。你可能不像外向者那样光芒四射，但你的内在成长从未停止，每一次困惑都通向更深的自我认知。"
+            },
+            10: {
+                name: "林老板",
+                source: "出处：《林家铺子》",
+                intro: "一个江南小镇上的小老板，本分经营、精打细算。在帝国主义经济侵略和国内战乱的背景下，他竭尽全力维持铺子的运转，但最终还是在年关的大挤压中破产。他的一生是那个时代无数小商业者的缩影：勤劳、本分，却终究敌不过时代的力量。",
+                personality: "他勤劳、精明、有责任感，以微薄之力支撑着一家老小的生计。但他也欺软怕硬，会剥削更弱者：为了自保，他会逼债、卷款逃走。他不是恶人，但在生存压力面前，他也会做出不那么光彩的事。",
+                similar: "你是一个务实、尽责、有担当的人。你注重生活中的每一个细节，善于在有限的条件下做出最合理的安排。你对家庭和亲近的人有着强烈的责任感，愿意为他们付出努力。你不追求轰轰烈烈，而是相信日复一日的坚守本身就是一种力量。"
+            },
+            11: {
+                name: "梅行素",
+                source: "出处：《虹》",
+                intro: "一位出身中产阶级家庭的新女性。她勇敢反抗包办婚姻，离开家庭进入社会，在经历了数次幻灭与重振之后，逐步成长为一个有自觉意识的社会参与者，最终投身于集体革命。",
+                personality: "她坚韧、勇敢、不依附。她有一种“向前走”的本能，即使在最消沉的时候，也没有真正停下来，总是在不断寻找新的出路。她有着极强的学习能力和自我更新能力，能从每一次失败中提取教训，然后调整方向继续出发。",
+                similar: "你是一个不断自我更新、勇于突破舒适区的人。你不满足于现状，总是在寻找成长和进步的可能性。你独立、有主见，不轻易被他人定义。你经历过低谷也经历过高光，但无论处于哪个阶段，你都保持着“向前走”的姿态。你相信人的可塑性，相信每一次经历都是通向更好自己的阶梯。"
+            },
+            12: {
+                name: "张婉卿",
+                source: "出处：《霜叶红似二月花》",
+                intro: "一位在传统家庭中支撑起整个家族的女性，也是茅盾笔下最具“精神整合力”的女性形象。她既美貌聪慧，又精明能干、她不是革命者，但她用自己的方式，在时代的变迁中守护了一个家庭的延续。",
+                personality: "她是柔韧与力量的结合体。她精明但不刻薄，柔和但不软弱，既有料理家务的干练，又有洞察人心的细致。她不空谈、只实干，将才华倾注在日常的操持中。她的力量不在表面，而在深处——像一根竹篾，看起来柔软，但能承重、能弯曲而不断。",
+                similar: "你是一个善于经营、注重落地的人。你不喜欢浮夸和虚饰，更在意事情是否真的被做好、关系是否真的被维系好。你有很强的组织能力和统筹能力，总能让身边的人感到安心和有序。你性格中有一种温和的强势，不咄咄逼人，却能让事情按照对的方向推进。"
+            },
+            13: {
+                name: "多多头",
+                source: "出处：《农村三部曲》",
+                intro: "老通宝的儿子，一个豪爽热情、不安于现状的农村青年。他不信“勤劳致富”的老话，不相信“蚕茧好”和“田里熟”能改变农民的穷苦命运，认为“单靠勤俭的工作，即使做到背脊骨折断也是不能翻身的”。在经历了丰收成灾、阶级压迫的严酷现实后，他逐步从本能的叛逆走向自觉的革命道路。",
+                personality: "他是一个从蒙昧中觉醒的行动者。他身上有一种质疑精神和反抗勇气，不甘于被命运摆布，敢于挑战“从来如此”的秩序。他行动力强、不惧冲突，有一种“野性的生命力”。",
+                similar: "你是一个敢于质疑、不轻易服膺权威的人。你不相信“大家都这么说”就意味着“应该这样”，你只相信自己的眼睛和判断。你性格中有一种不安分的探索欲，不愿意被安排，想要自己走出自己的路。你可能被某些人看作是“叛逆”或“不服管”，但你知道，真正的不服从，是源于对更公正、更合理秩序的渴望。这种不愿被规训的生命力，是推动改变的最原始的动力。"
+            }
+        };
+
+        // 13 道生活化、简洁情境测试题 (多维度涵盖：出世/入世、理性/感性、圆滑/直率、保守/突破)
+        const questions = [
+            {
+                text: "周末原本约好的户外活动因雨取消，你独自留在房间里，此时你更容易：",
+                options: [
+                    { text: "沉浸在静谧的气氛中，看看书或听听音乐，享受独处。", scores: [4, 6, 9] },
+                    { text: "感到有些无聊，立刻开始规划下周的工作任务或新计划。", scores: [1, 5, 12] },
+                    { text: "主动联系亲友，看看大家有什么室内的休闲活动。", scores: [7, 8, 10] }
+                ]
+            },
+            {
+                text: "在小组讨论时，大家对一个方案僵持不下，气氛有些微妙，你通常会：",
+                options: [
+                    { text: "提出一个折中的缓冲意见，尽量照顾到各方的面子。", scores: [2, 8, 12] },
+                    { text: "直接梳理利弊，指出哪种方案性价比最高、最可行。", scores: [3, 5, 10] },
+                    { text: "敢于表达反向思考，哪怕这个想法会打破现场的平衡。", scores: [13, 11, 1] }
+                ]
+            },
+            {
+                text: "面对工作中一次收益高但门槛和失败风险都很高的新机会，你会：",
+                options: [
+                    { text: "毫不犹豫地放手一搏，觉得有挑战的人生才有意思。", scores: [1, 11, 13] },
+                    { text: "仔细算计风险与成本，如果不稳定因素太多就宁可放弃。", scores: [3, 10, 12] },
+                    { text: "反复思考理想与现实的差距，在接与不接之间十分纠结。", scores: [2, 6] }
+                ]
+            },
+            {
+                text: "收拾旧行李时，翻到了许多年前重要友人送给你的纪念小物，你会：",
+                options: [
+                    { text: "思绪飘远，沉浸在旧日的情感回忆中久久不能平静。", scores: [4, 6] },
+                    { text: "心里感到一丝温馨，但很快放好东西继续处理手头事务。", scores: [12, 10, 8] },
+                    { text: "觉得那只是代表过去的符号，看看之后便不再多想。", scores: [5, 3, 13] }
+                ]
+            },
+            {
+                text: "当某个相识已久的同行提出了一个在伦理上模糊但收益可观的操作，你会：",
+                options: [
+                    { text: "坚决不参与，觉得做人做事的底线比短期收益重要得多。", scores: [6, 9, 11] },
+                    { text: "评估自身利益和安全，若能独善其身或规避风险则静观其变。", scores: [3, 5, 10] },
+                    { text: "出于人情与现实压力，可能会半推半就地给予某种配合。", scores: [2, 8] }
+                ]
+            },
+            {
+                text: "来到一个全新的生活或工作环境，你适应这里的常见习惯是：",
+                options: [
+                    { text: "保持谦逊内敛，默默观察规则与氛围，再慢慢融入。", scores: [9, 4, 8] },
+                    { text: "展现自身能力，快速与关键人物建立良好联络。", scores: [1, 5, 7] },
+                    { text: "不拘泥于旧有习惯，按照自己的节奏去探索和立足。", scores: [11, 12, 13] }
+                ]
+            },
+            {
+                text: "当你满怀热忱推进的事情被现实泼了一盆冷水，你第一时间产生的心理变化是：",
+                options: [
+                    { text: "非常失落和沮丧，甚至对人性和环境产生怀疑。", scores: [6, 2] },
+                    { text: "迅速整理情绪，反思经验，寻找下一条可能的出路。", scores: [11, 12, 5] },
+                    { text: "产生逆反心理，想要去挑战或改变这种不合理的环境。", scores: [13, 7, 1] }
+                ]
+            },
+            {
+                text: "在处理家庭或朋友之间的日常生活矛盾时，你最看重的品质是：",
+                options: [
+                    { text: "真实与坦诚，不拐弯抹角，不委屈自己的感受。", scores: [7, 13] },
+                    { text: "周到与操持，用务实的行动去把琐碎问题落实解决。", scores: [12, 10, 8] },
+                    { text: "深度的理解与共情，给予对方足够的精神支持。", scores: [4, 6, 9] }
+                ]
+            },
+            {
+                text: "熟人朋友在评价你时，更常提及的特点是：",
+                options: [
+                    { text: "有魄力、自信，遇事不胆怯，做事有章法。", scores: [1, 5, 11] },
+                    { text: "随和、体贴，懂得顾及他人的感受。", scores: [8, 2, 12] },
+                    { text: "独立、有骨气，不盲从别人的意见。", scores: [13, 9, 7] }
+                ]
+            },
+            {
+                text: "在面对团队荣誉和个人务实利益的选择时，你的内心倾向是：",
+                options: [
+                    { text: "务实第一，只有保障好自身生存与利益，其他才有意义。", scores: [3, 10] },
+                    { text: "尽力寻找兼顾个人与集体的方案，不想把事情做绝。", scores: [8, 2, 12] },
+                    { text: "看重信念与使命感，愿意为了某种理想价值做出牺牲。", scores: [6, 11, 13] }
+                ]
+            },
+            {
+                text: "当生活陷入平淡甚至有些压抑的状态，你通常如何应对：",
+                options: [
+                    { text: "在内心保留一片天地，静静等待或寻找新的契机。", scores: [9, 4] },
+                    { text: "主动找寻新的知识或领域去学习，折腾出新的动静。", scores: [11, 1, 7] },
+                    { text: "脚踏实地干好手头的活，精打细算过好每天的生活。", scores: [10, 12, 3] }
+                ]
+            },
+            {
+                text: "对于“规矩”和“传统观念”，你的态度更贴近于：",
+                options: [
+                    { text: "尊重其合理的成分，但在必要时敢于打破它。", scores: [11, 12, 7] },
+                    { text: "只要能带来秩序和安宁，就愿意顺应和守护它。", scores: [9, 10, 8] },
+                    { text: "天然带着质疑，认为不符合现状的陈规就该被淘汰。", scores: [13, 1, 5] }
+                ]
+            },
+            {
+                text: "当你感到疲惫需要充电时，最能让你感到复苏的方式是：",
+                options: [
+                    { text: "去未曾走过的街巷或自然中肆意漫步，感受新鲜气味。", scores: [7, 11, 13] },
+                    { text: "与懂你的人进行一次深度的畅聊，倾诉内心的想法。", scores: [4, 6, 8] },
+                    { text: "把凌乱的空间收拾得整整齐齐，建立起掌控感。", scores: [12, 3, 5] }
+                ]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let selectedAnswers = [];
+
+        function startQuiz() {
+            document.getElementById("home-page").classList.add("hidden");
+            document.getElementById("quiz-page").classList.remove("hidden");
+            currentQuestion = 0;
+            selectedAnswers = [];
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById("question-number").innerText = `QUESTION ${String(currentQuestion + 1).padStart(2, '0')} / ${String(questions.length).padStart(2, '0')}`;
+            document.getElementById("question-text").innerText = q.text;
+            
+            // 更新进度条长度
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById("progress-bar").style.width = `${progress}%`;
+
+            // 动态生成选项列表
+            const optionsList = document.getElementById("options-list");
+            optionsList.innerHTML = "";
+            q.options.forEach((opt, idx) => {
+                const item = document.createElement("div");
+                item.className = "option-item";
+                item.innerText = opt.text;
+                item.onclick = () => selectOption(idx);
+                optionsList.appendChild(item);
+            });
+
+            // 返回上一题按钮控制
+            const prevBtn = document.getElementById("prev-btn");
+            if (currentQuestion > 0) {
+                prevBtn.style.visibility = "visible";
+            } else {
+                prevBtn.style.visibility = "hidden";
+            }
+        }
+
+        function selectOption(optionIndex) {
+            selectedAnswers[currentQuestion] = optionIndex;
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion();
+            } else {
+                calculateResult();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+            }
+        }
+
+        function calculateResult() {
+            const scoreMap = {};
+            for (let i = 1; i <= 13; i++) {
+                scoreMap[i] = 0;
+            }
+
+            selectedAnswers.forEach((optIdx, qIdx) => {
+                const scores = questions[qIdx].options[optIdx].scores;
+                scores.forEach(charId => {
+                    scoreMap[charId] = (scoreMap[charId] || 0) + 1;
+                });
+            });
+
+            let maxScore = -1;
+            let bestMatch = 1;
+            for (const [charId, score] of Object.entries(scoreMap)) {
+                if (score > maxScore) {
+                    maxScore = score;
+                    bestMatch = charId;
+                }
+            }
+
+            showResult(bestMatch);
+        }
+
+        function showResult(charId) {
+            document.getElementById("quiz-page").classList.add("hidden");
+            document.getElementById("result-page").classList.remove("hidden");
+
+            const charData = characters[charId];
+            document.getElementById("res-name").innerText = charData.name;
+            document.getElementById("res-source").innerText = charData.source;
+            document.getElementById("res-intro").innerText = charData.intro;
+            document.getElementById("res-personality").innerText = charData.personality;
+            document.getElementById("res-similar").innerText = charData.similar;
+        }
+
+        function restartQuiz() {
+            document.getElementById("result-page").classList.add("hidden");
+            document.getElementById("home-page").classList.remove("hidden");
+        }
+
+        function generatePoster() {
+            const target = document.getElementById("poster-target");
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.innerText = "海报生成中...";
+            btn.disabled = true;
+
+            html2canvas(target, {
+                backgroundColor: "#f4f0ea",
+                scale: 2,
+                useCORS: true
+            }).then(canvas => {
+                const imgUrl = canvas.toDataURL("image/png");
+                document.getElementById("poster-img").src = imgUrl;
+                document.getElementById("poster-modal").classList.remove("hidden");
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }).catch(err => {
+                console.error("生成海报失败:", err);
+                alert("海报生成失败，请稍后重试");
+                btn.innerText = originalText;
+                btn.disabled = false;
+            });
+        }
+
+        function closeModal() {
+            document.getElementById("poster-modal").classList.add("hidden");
+        }
+    </script>
+
+    <!-- 海报预览弹窗（长按/右键保存） -->
+    <div id="poster-modal" class="modal-overlay hidden" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <img id="poster-img" class="modal-img" alt="茅盾·人物镜海报" />
+        </div>
+        <div class="modal-tip">长按图片或右键即可保存海报</div>
+        <button class="modal-close-btn" onclick="closeModal()">关闭预览</button>
+    </div>
+
+</body>
+</html>
